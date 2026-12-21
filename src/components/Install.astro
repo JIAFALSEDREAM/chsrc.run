@@ -1,12 +1,14 @@
 ---
 import Command from './Command.astro';
-const posix = ['安装脚本', `bash -c 'script="$(curl -fsSL https://chsrc.run/posix)" && { if (( EUID )); then sudo bash -c "$script"; else bash -c "$script"; fi; }'`];
+const posix = ['通用安装脚本', 'curl -fsSL https://chsrc.run/posix | bash'];
+const deb = 'chsrc_latest-1_amd64.deb';
+const apt = `curl -fLO https://gitee.com/RubyMetric/chsrc/releases/download/pre/${deb} && sudo apt install ./${deb}`;
 const platforms = [
   { name: 'Windows', methods: [
     ['Scoop', 'scoop install chsrc'],
     ['Windows PowerShell 5.1', '"& { $(iwr -useb https://chsrc.run/windows) } -Version pre" | iex'],
   ] },
-  { name: 'Linux', methods: [['Arch Linux · AUR', 'yay -S chsrc-bin'], posix] },
+  { name: 'Linux', methods: [posix] },
   { name: 'macOS', methods: [['Homebrew', 'brew install chsrc'], posix] },
 ];
 ---
@@ -47,7 +49,22 @@ const platforms = [
       {methods.map(([label, command]) => (
         <Command {label} {command} />
       ))}
-      {name !== 'Windows' && <p>脚本需要 Bash 和 curl，普通用户还需 sudo。首次安装前请确认 /usr/local/bin 已存在。</p>}
+      {name !== 'Windows' && (
+        <>
+          <p>首次安装时，若系统目录不可写，请先创建 <code>~/.local/bin</code> 并将其加入 PATH。</p>
+          <details>
+            <summary>其他安装方式</summary>
+            <Command label="全局安装（需要管理员权限）" command="curl -fsSL https://chsrc.run/posix | sudo bash" />
+            {name === 'Linux' && (
+              <>
+                <Command label="Debian / Ubuntu · APT（amd64）" command={apt} />
+                <Command label="Arch Linux · AUR" command="yay -S chsrc-bin" />
+              </>
+            )}
+            <p><a href="https://github.com/RubyMetric/chsrc/releases">手动下载二进制文件 ↗</a></p>
+          </details>
+        </>
+      )}
       {name === 'Windows' && <p>脚本会将 chsrc.exe 保存到下载目录或当前目录。请将它移至 PATH 中的目录，或使用完整路径运行。</p>}
     </section>
   ))}
@@ -71,7 +88,9 @@ const platforms = [
   }
   .switcher button:hover { color: var(--red); }
   .switcher button[aria-pressed=true] { color: var(--red); border-color: currentColor; }
-  p { font-size: 14px; }
+  p, details { font-size: 14px; }
+  summary, details a { color: var(--red); }
+  summary { width: fit-content; cursor: pointer; padding: 10px 0 2px; }
   h3 { margin: 26px 0 0; font-size: 18px; }
   .installer[data-selected]:not([data-selected=""]) h3,
   [data-selected="windows"] section:not([data-platform="windows"]),
