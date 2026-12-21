@@ -4,7 +4,11 @@ import project from '../src/data/project.json' with { type: 'json' };
 import { rename, rm, writeFile } from 'node:fs/promises';
 
 async function download(url) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
+  const headers = {};
+  if (new URL(url).origin === 'https://api.github.com' && process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(30000) });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return res;
 }

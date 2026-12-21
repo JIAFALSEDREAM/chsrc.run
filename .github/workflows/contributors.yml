@@ -1,0 +1,50 @@
+name: Sync contributors
+
+on:
+  schedule:
+    - cron: '17 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-contributors
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Refresh contributor snapshot
+        run: pnpm contributors
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Validate and publish changed snapshot
+        shell: bash
+        run: |
+          image=$(jq -er '.image | select(test("^/image/contributors-[0-9a-f]{12}\\.webp$"))' src/data/contributors.json)
+          test -s "public$image"
+          for file in public/image/contributors-????????????.webp; do
+            if [[ "$file" =~ ^public/image/contributors-[0-9a-f]{12}\.webp$ && "$file" != "public$image" ]]; then
+              rm -- "$file"
+            fi
+          done
+          git add -- src/data/contributors.json 'public/image/contributors-????????????.webp'
+          if git diff --cached --quiet; then
+            echo "Contributor snapshot is up to date."
+            exit 0
+          fi
+          pnpm build
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: 更新贡献者名单和头像'
+          git push origin "HEAD:$GITHUB_REF"

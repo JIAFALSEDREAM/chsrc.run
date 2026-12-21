@@ -37,3 +37,8 @@ pnpm dev
 识别的贡献者账号。普通构建直接使用本地快照，无需连接 GitHub。
 
 刷新头像后，请在确认没有其他刷新任务运行时，清理不再被快照引用的旧版头像图。
+
+[Sync contributors](.github/workflows/contributors.yml) 每周一北京时间 09:17 计划运行，
+也可在 Actions 里选择默认分支手动触发。工作流使用内置的 GitHub Token，需允许
+写入默认分支。它会清理旧头像，仅在快照有变化且构建成功后提交。请求失败时不会推送。
+Fork 需自行启用 Actions 和定时任务。此工作流不部署网站。
