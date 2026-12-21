@@ -5,6 +5,7 @@ import Analytics from '../components/Analytics.astro';
 import Install from '../components/Install.astro';
 import { count, logins, image } from '../data/contributors.json';
 import { repo } from '../data/project.json';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const github = `https://github.com/${repo}`;
 ---
 <!doctype html>
@@ -14,14 +15,14 @@ const github = `https://github.com/${repo}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>chsrc 全平台通用换源工具与框架</title>
     <meta name="description" content="chsrc 为包管理器和操作系统自动测速、选择镜像站并换源。查看 npm 换源演示，获取 Windows、Linux、macOS 安装命令。" />
-    <link rel="icon" href="/image/chsrc.svg" />
-    <link rel="preload" href="/fonts/chsrc-title.woff2" as="font" type="font/woff2" crossorigin />
-    {import.meta.env.PROD && <Analytics />}
+    <link rel="icon" href={base + "/image/chsrc.svg"} />
+    <link rel="preload" href={base + "/fonts/chsrc-title.woff2"} as="font" type="font/woff2" crossorigin />
+    {base ? <meta name="robots" content="noindex, nofollow" /> : import.meta.env.PROD && <Analytics />}
   </head>
   <body>
     <main>
       <div class="brand">
-        <img src="/image/wordmark.svg" width="1200" height="415" alt="chsrc — everywhere for every software" />
+        <img src={base + "/image/wordmark.svg"} width="1200" height="415" alt="chsrc — everywhere for every software" />
       </div>
       <section class="intro">
         <h1>全平台通用换源工具与框架</h1>
@@ -51,7 +52,7 @@ const github = `https://github.com/${repo}`;
           <p>chsrc 是<a href="https://www.gnu.org/philosophy/free-sw.zh-cn.html">自由软件</a>，采用 <a href={github + '#readme'}><span>GPL-3.0-or-later</span> and MIT</a> <span>许可证。</span></p>
           <section class="contributors">
             <h3>共同建设 chsrc</h3>
-            <div class="faces" style={`--avatars: url("${image}")`}>
+            <div class="faces" style={`--avatars: url("${base}${image}")`}>
               {logins.map((login, index) => (
                 <a href={`https://github.com/${login}`} title={login} aria-label={login}
                   style={`background-position: ${100 * index / Math.max(logins.length - 1, 1)}% center`}>
@@ -65,7 +66,7 @@ const github = `https://github.com/${repo}`;
       </div>
     </main>
     <footer>
-      <img src="/image/chsrc.svg" width="30" height="30" alt="" />
+      <img src={base + "/image/chsrc.svg"} width="30" height="30" alt="" />
       <a href="https://github.com/RubyMetric">© 2023–{new Date().getFullYear()} RubyMetric</a>
       <a href={github}>GitHub</a>
       <a href="https://gitee.com/RubyMetric/chsrc">Gitee</a>
