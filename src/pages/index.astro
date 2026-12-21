@@ -3,6 +3,7 @@ import Examples from '../components/Examples.astro';
 import Terminal from '../components/Terminal.astro';
 import Analytics from '../components/Analytics.astro';
 import Install from '../components/Install.astro';
+import { count, logins, image } from '../data/contributors.json';
 import { repo } from '../data/project.json';
 const github = `https://github.com/${repo}`;
 ---
@@ -48,7 +49,18 @@ const github = `https://github.com/${repo}`;
           <p>为此，我们想让 chsrc 支持尽可能多的操作系统环境，包括 Linux、Windows（含 MSYS2、Cygwin）、macOS 和 BSD，也希望覆盖<span>龙芯</span>、飞腾、RISC-V 等<span>更多处理器和架构。</span></p>
           <p>我们用 C11 编写 chsrc。一个简单的换源工具，不应该让你先装一个庞大的解释器，再下载几十甚至上百 MB 的依赖。</p>
           <p>chsrc 是<a href="https://www.gnu.org/philosophy/free-sw.zh-cn.html">自由软件</a>，采用 <a href={github + '#readme'}><span>GPL-3.0-or-later</span> and MIT</a> <span>许可证。</span></p>
-
+          <section class="contributors">
+            <h3>共同建设 chsrc</h3>
+            <div class="faces" style={`--avatars: url("${image}")`}>
+              {logins.map((login, index) => (
+                <a href={`https://github.com/${login}`} title={login} aria-label={login}
+                  style={`background-position: ${100 * index / Math.max(logins.length - 1, 1)}% center`}>
+                </a>
+              ))}
+              <a class="all" href={github + '/graphs/contributors'}>全部 {count} 位 ↗</a>
+            </div>
+            <p>感谢大家贡献代码、文档和反馈。<a href={github + '/blob/main/doc/02-提交与贡献.md'}>参与贡献 ↗</a></p>
+          </section>
         </section>
       </div>
     </main>
@@ -152,6 +164,24 @@ const github = `https://github.com/${repo}`;
   .about p { margin-top: 16px; line-height: 1.95; text-wrap: pretty; }
   .about span { white-space: nowrap; }
   .about > p:last-of-type { font-size: 15px; text-wrap: balance; }
+  .contributors { margin-top: 32px; padding-top: 26px; border-top: 1px solid var(--line); }
+  .contributors h3 { margin: 0; font-size: 19px; font-weight: 600; }
+  .faces { display: flex; align-items: center; margin-top: 14px; }
+  .faces a:not(.all) {
+    position: relative;
+    width: 42px;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    border: 2px solid white;
+    background: var(--bar) var(--avatars) no-repeat;
+    background-size: auto 100%;
+  }
+  .faces a + a { margin-left: -9px; }
+  .faces a:is(:hover, :focus-visible) { z-index: 1; }
+  .faces .all { margin-left: 12px; font-size: 14px; white-space: nowrap; }
+  .about .contributors p { font-size: 15px; margin-top: 12px; text-wrap: balance; }
+  .contributors p a { white-space: nowrap; }
   footer { padding: 24px 0 36px; gap: 12px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
   footer a:first-of-type { margin-right: auto; }
   @media (min-width: 1000px) {

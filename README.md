@@ -31,3 +31,9 @@ pnpm dev
 [支持列表](src/data/catalog.json) 是 chsrc v0.2.7.2 的本地快照，按
 `chsrc ls dishes` 的输出逐行保留别名分组，镜像站来自 `chsrc ls mirrors`。
 更新快照时同步修改 Catalog.astro 中的版本说明。
+
+运行 `pnpm contributors` 可手动更新主仓贡献者快照。按 GitHub Contributors API
+返回顺序保留 User 类型账号，取前 6 位头像合成一张 WebP。人数仅统计 GitHub
+识别的贡献者账号。普通构建直接使用本地快照，无需连接 GitHub。
+
+刷新头像后，请在确认没有其他刷新任务运行时，清理不再被快照引用的旧版头像图。
