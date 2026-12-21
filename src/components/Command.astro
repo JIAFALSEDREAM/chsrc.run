@@ -1,0 +1,88 @@
+---
+interface Props { label: string; command: string }
+const { label, command } = Astro.props;
+---
+<div class="row">
+  <span>{label}</span>
+  <code>{command}</code>
+  <button hidden type="button" aria-label={`复制 ${label} 命令`}>
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <rect x="8" y="8" width="13" height="13" rx="2"/>
+      <path d="M4 16Q2 16 2 14V4Q2 2 4 2H14Q16 2 16 4"/>
+    </svg>
+    <span aria-live="polite">复制</span>
+  </button>
+</div>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.row button').forEach(button => {
+    button.hidden = false;
+    let timer: number;
+    button.onclick = async () => {
+      const code = button.previousElementSibling!;
+      const label = button.querySelector('span')!;
+      const command = code.textContent!;
+      try {
+        await navigator.clipboard.writeText(command);
+        if (code.textContent !== command) return;
+        label.textContent = '已复制';
+      } catch {
+        if (code.textContent !== command) return;
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        window.getSelection()?.removeAllRanges();
+        window.getSelection()?.addRange(range);
+        label.textContent = '手动复制';
+      }
+      clearTimeout(timer);
+      button.classList.add('feedback');
+      timer = window.setTimeout(() => {
+        label.textContent = '复制';
+        button.classList.remove('feedback');
+      }, 1800);
+    };
+  });
+</script>
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    font-size: 14px;
+  }
+  .row > span { grid-column: 1/-1; font-weight: 550; color: var(--muted); }
+  .row::before {
+    content: "";
+    grid-area: 2/1/3/3;
+    align-self: stretch;
+    background: var(--bar);
+    border-radius: 12px;
+  }
+  code { grid-area: 2/1; padding: 17px 0 17px 18px; font: 15px/1.65 ui-monospace, monospace; overflow-wrap: anywhere; }
+  code:before { content: '$ '; color: var(--red); user-select: none; }
+  button[hidden] { visibility: hidden; }
+  .row button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    grid-area: 2/2;
+    color: var(--muted);
+    border: 0;
+    border-radius: 7px;
+    padding: 10px;
+    min-width: calc(4em + 42px);
+    justify-content: flex-end;
+    margin-right: 6px;
+    cursor: pointer;
+  }
+  button svg, button.feedback, button:hover { color: var(--red); }
+  button:hover { background: color-mix(in srgb, var(--red) 4%, transparent); }
+  @media (max-width: 520px) {
+    code { font-size: 14px; padding-left: 12px; }
+    .row > span { grid-area: 1/1; }
+    .row button { grid-area: 1/2; margin: 0; padding: 5px; }
+    code { grid-column: 1/-1; padding-right: 12px; }
+  }
+</style>

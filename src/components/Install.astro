@@ -1,0 +1,84 @@
+---
+import Command from './Command.astro';
+const posix = ['安装脚本', `bash -c 'script="$(curl -fsSL https://chsrc.run/posix)" && { if (( EUID )); then sudo bash -c "$script"; else bash -c "$script"; fi; }'`];
+const platforms = [
+  { name: 'Windows', methods: [
+    ['Scoop', 'scoop install chsrc'],
+    ['Windows PowerShell 5.1', '"& { $(iwr -useb https://chsrc.run/windows) } -Version pre" | iex'],
+  ] },
+  { name: 'Linux', methods: [['Arch Linux · AUR', 'yay -S chsrc-bin'], posix] },
+  { name: 'macOS', methods: [['Homebrew', 'brew install chsrc'], posix] },
+];
+---
+<div class="installer">
+  <header>
+    <h2>安装 chsrc</h2>
+    <div class="switcher" hidden role="group" aria-label="选择安装系统">
+      {platforms.map(({name}) => <button type="button" value={name.toLowerCase()}>{name}</button>)}
+    </div>
+  </header>
+<!-- Select the platform during parsing, before deferred modules and first paint. -->
+<script is:inline>
+(() => {
+  function detectPlatform() {
+    const ua = navigator.userAgent;
+    if (/Android|iPhone|iPad|iPod|CrOS|Mobile/i.test(ua)) return '';
+    if (/Windows NT/i.test(ua)) return 'windows';
+    if (/Macintosh/i.test(ua) && navigator.maxTouchPoints < 2) return 'macos';
+    if (/Linux/i.test(ua)) return 'linux';
+    return '';
+  }
+
+  const switcher = document.querySelector('#install .switcher');
+  const installer = switcher.closest('.installer');
+  const buttons = switcher.querySelectorAll('button');
+  function selectPlatform(selected) {
+    installer.dataset.selected = selected;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.value === selected)));
+  }
+  buttons.forEach(button => button.onclick = () => selectPlatform(button.value));
+  selectPlatform(detectPlatform());
+  switcher.hidden = false;
+})();
+</script>
+  {platforms.map(({name, methods}) => (
+    <section data-platform={name.toLowerCase()}>
+      <h3>{name} 安装</h3>
+      {methods.map(([label, command]) => (
+        <Command {label} {command} />
+      ))}
+      {name !== 'Windows' && <p>脚本需要 Bash 和 curl，普通用户还需 sudo。首次安装前请确认 /usr/local/bin 已存在。</p>}
+      {name === 'Windows' && <p>脚本会将 chsrc.exe 保存到下载目录或当前目录。请将它移至 PATH 中的目录，或使用完整路径运行。</p>}
+    </section>
+  ))}
+</div>
+<style>
+  header, .switcher:not([hidden]) { display: flex; align-items: center; }
+  header { justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
+  .switcher { border-bottom: 1px solid var(--line); }
+  .switcher button {
+    font: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding: 10px clamp(12px, 2.4vw, 20px);
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    font-weight: 550;
+    text-align: center;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .switcher button:hover { color: var(--red); }
+  .switcher button[aria-pressed=true] { color: var(--red); border-color: currentColor; }
+  p { font-size: 14px; }
+  h3 { margin: 26px 0 0; font-size: 18px; }
+  .installer[data-selected]:not([data-selected=""]) h3,
+  [data-selected="windows"] section:not([data-platform="windows"]),
+  [data-selected="linux"] section:not([data-platform="linux"]),
+  [data-selected="macos"] section:not([data-platform="macos"]) { display: none; }
+  @media (max-width: 520px) {
+    .switcher { width: 100%; }
+    .switcher button { flex: 1; padding-inline: 4px; }
+  }
+</style>
