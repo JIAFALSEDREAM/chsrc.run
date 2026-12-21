@@ -1,0 +1,203 @@
+---
+const mirrors = [
+  ['^', '上游默认源 (https://registry.npmjs.org/)', '323.99'],
+  ['-', 'npmmirror (阿里云赞助)', '75.34'],
+  ['-', '华为开源镜像站', '161.01'],
+  ['-', '腾讯软件源(公网)', '340.93'],
+];
+const prompt = 'user@linux:~$';
+---
+
+<dialog aria-label="npm 换源演示">
+  <header>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9 0h7"/></svg>
+    <div class="controls">
+      <button type="button" aria-label="暂停" title="暂停">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="pause" d="M8 5v14M16 5v14" />
+          <path class="play" d="M6 4l13 8-13 8Z" />
+        </svg>
+      </button>
+      <button type="button" aria-label="重播" title="重播">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 4v6h6M3 10a9 9 0 1 1 1 7" />
+        </svg>
+      </button>
+      <button type="button" aria-label="关闭" title="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+  </header>
+  <span role="status"></span>
+  <div class="screen" dir="ltr">
+    <div>{prompt} <span class="command">{Array.from('chsrc s npm', c => <span>{c}</span>)}</span></div>
+    <div data-delay="350">[chsrc <b>测速</b>] 进行中</div>
+    {mirrors.map(([mark, name, speed], index) => (
+      <div class:list={['mirror', { gap: !index }]} data-delay="550">
+        <span class="muted">{mark}</span> {name} <span class="blue">[精准测速]</span>
+        <span class="muted"> ... </span><b>{speed} KByte/s</b>
+      </div>
+    ))}
+    <div class="gap" data-delay="450">最快镜像站: <em>腾讯软件源(公网)</em></div>
+    <div data-delay="210">选中镜像站: <em>Tencent Public</em> (<em>tencent</em>)</div>
+    <div class="rule" data-delay="160"></div>
+    <div data-delay="280">[<span class="blue">chsrc 运行</span>] <span class="blue">npm config set registry https://mirrors.cloud.tencent.com/npm/</span></div>
+    <div data-delay="530">[<em>chsrc 运行</em>] <em>✓ 命令执行成功</em></div>
+    <div class="rule" data-delay="150"></div>
+    <div data-delay="260">全自动换源完成，感谢镜像提供方: <b>腾讯软件源(公网)</b></div>
+    <div data-delay="180">食谱更新: <b>2026-08-12</b>　后厨人数: <b>2</b>　(详查 chsrc ls npm)</div>
+    <div data-delay="190">{prompt} <span class="cursor"></span></div>
+  </div>
+</dialog>
+
+<style>
+  :global(html:has(dialog[open])) { overflow: hidden; }
+  dialog:not([open]) { display: none; }
+  dialog::backdrop { background: #16181e80; }
+  dialog {
+    width: min(92vw, 800px);
+    height: min(90dvh, 470px);
+    padding: 0;
+    border: none;
+    overflow: auto;
+    border-radius: 16px;
+    color: #eeeff1;
+    background: #202125;
+    box-shadow: 0 10px 28px -14px #18192155;
+    text-align: left;
+  }
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    position: sticky;
+    top: 0;
+    background: inherit;
+    gap: 10px;
+    align-items: center;
+    height: 50px;
+    padding-inline: clamp(12px, 3vw, 20px);
+    color: #cccdd3;
+    border-bottom: 1px solid #ffffff15;
+    font: 500 14px/1.2 system-ui, sans-serif;
+  }
+  .controls { display: flex; align-items: center; justify-self: end; margin-right: -7px; }
+  button {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  button:enabled:hover { background: #ffffff18; }
+  button:focus-visible { outline: 2px solid white; }
+  button:disabled { opacity: .4; cursor: default; }
+  svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .play, .paused .pause { display: none; }
+  .paused .play { display: inline; }
+  .screen {
+    padding: clamp(14px, 1.9vw, 22px);
+    font: 500 clamp(12px, 1.25vw, 15px)/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    overflow-wrap: anywhere;
+  }
+  .command { white-space: pre; }
+  .gap { margin-top: .85em; }
+  .mirror { padding-left: 1em; }
+  .rule { width: min(30ch, 100%); height: 1.15em; background: linear-gradient(currentColor,currentColor) left center / 100% 2px no-repeat; }
+  .muted { color: #abae91; }
+  b { color: #ffa46a; white-space: nowrap; }
+  em { color: #a4cf9e; font-style: normal; }
+  .blue { color: #9ec6dd; }
+  .cursor { display: inline-block; width: 2px; height: 1.15em; vertical-align: middle; background: #abc0bd; }
+  [role=status] { position: absolute; clip-path: inset(50%); }
+  .command .pending { visibility: hidden; }
+  [data-delay].pending { display: none; }
+</style>
+
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>('#demo')!;
+  const dialog = document.querySelector('dialog')!;
+  const status = dialog.querySelector('[role=status]')!;
+  const [toggle, replay, close] = dialog.querySelectorAll('button');
+  const steps = Array.from(dialog.querySelectorAll<HTMLElement>('.command span, [data-delay]'));
+  let index = 0;
+  let timer: number;
+  let paused = false;
+  let following = true;
+  let lastHeight = 0;
+  dialog.onscroll = () => {
+    if (dialog.clientHeight === lastHeight) {
+      following = dialog.scrollHeight - dialog.clientHeight - dialog.scrollTop < 2;
+    }
+  };
+  new ResizeObserver(() => {
+    if (!dialog.open) return;
+    lastHeight = dialog.clientHeight;
+    if (following) dialog.scrollTop = dialog.scrollHeight;
+  }).observe(dialog);
+  const advance = () => {
+    if (index === steps.length) {
+      status.textContent = '演示完成，已选中腾讯软件源（公网）。';
+      if (document.activeElement === toggle) replay.focus({ preventScroll: true });
+      toggle.disabled = true;
+      return;
+    }
+    const step = steps[index];
+    timer = window.setTimeout(() => {
+      step.classList.remove('pending');
+      if (following && step.hasAttribute('data-delay')) dialog.scrollTop = dialog.scrollHeight;
+      index++;
+      advance();
+    }, Number(step.dataset.delay ?? 100));
+  };
+  const setPaused = (value: boolean) => {
+    window.clearTimeout(timer);
+    paused = value;
+    toggle.classList.toggle('paused', paused);
+    toggle.title = paused ? '继续' : '暂停';
+    toggle.setAttribute('aria-label', toggle.title);
+    if (!paused) advance();
+  };
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const start = () => {
+    window.clearTimeout(timer);
+    steps.forEach(step => step.classList.remove('pending'));
+    following = true;
+    status.textContent = '';
+    index = 0;
+    dialog.scrollTop = 0;
+    toggle.disabled = motion.matches;
+    replay.disabled = motion.matches;
+    if (motion.matches) {
+      toggle.classList.remove('paused');
+      toggle.title = '暂停';
+      toggle.setAttribute('aria-label', toggle.title);
+      following = false;
+      close.focus({ preventScroll: true });
+      return;
+    }
+    steps.forEach(step => step.classList.add('pending'));
+    setPaused(false);
+  };
+  toggle.onclick = () => setPaused(!paused);
+  replay.onclick = start;
+  motion.addEventListener('change', () => { if (dialog.open) start(); });
+  close.onclick = () => dialog.close();
+  dialog.onclose = () => { if (!dialog.open) window.clearTimeout(timer); };
+  dialog.onclick = event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  };
+  trigger.hidden = typeof dialog.showModal !== 'function';
+  trigger.onclick = () => {
+    dialog.showModal();
+    start();
+    if (!motion.matches) toggle.focus({ preventScroll: true });
+  };
+</script>

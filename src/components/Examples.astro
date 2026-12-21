@@ -1,0 +1,90 @@
+---
+import Catalog from './Catalog.astro';
+import Command from './Command.astro';
+import { commandsFor, targets } from '../data/examples';
+---
+<header>
+  <h2>简单使用</h2>
+  <button id="shuffle" type="button" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
+      fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 9H4l3-3" />
+      <path d="M4 15h16l-3 3" />
+    </svg>
+    换个例子
+  </button>
+</header>
+<Command label="列出换源目标和镜像站" command="chsrc ls" />
+<Catalog />
+<span id="example-status" role="status"></span>
+<div id="example">
+  {commandsFor(targets[0]).map(item => <Command {...item} />)}
+</div>
+<script>
+  import { commandsFor, targets } from '../data/examples';
+
+  const shuffle = document.querySelector<HTMLButtonElement>('#shuffle')!;
+  const rows = document.querySelectorAll<HTMLElement>('#example .row');
+  const platforms = document.querySelector<HTMLElement>('#install .switcher')!;
+  const general = targets.filter(target => !target.platform);
+  let current = general[Math.floor(Math.random() * general.length)];
+  let remaining: typeof targets = [];
+
+  function render() {
+    commandsFor(current).forEach(({label, command}, i) => {
+      const row = rows[i];
+      row.querySelector('span')!.textContent = label;
+      row.querySelector('code')!.textContent = command;
+      const button = row.querySelector('button')!;
+      button.setAttribute('aria-label', `复制 ${label} 命令`);
+      button.classList.remove('feedback');
+      button.querySelector('span')!.textContent = '复制';
+    });
+  }
+
+  function platform() {
+    return platforms.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.value;
+  }
+
+  function next() {
+    if (!remaining.length) {
+      remaining = targets.filter(t => t !== current && (!t.platform || t.platform === platform()));
+    }
+    const index = Math.floor(Math.random() * remaining.length);
+    current = remaining.splice(index, 1)[0];
+    render();
+    document.getElementById('example-status')!.textContent = `当前示例：${current.name}`;
+  }
+
+  let selectedPlatform = platform();
+  platforms.addEventListener('click', () => {
+    const selected = platform();
+    if (selected === selectedPlatform) return;
+    selectedPlatform = selected;
+    remaining = [];
+    if (current.platform && current.platform !== selected) next();
+  });
+  render();
+  shuffle.onclick = next;
+  shuffle.hidden = false;
+</script>
+<style>
+  #example-status { position: absolute; clip-path: inset(50%); }
+  header, button:not([hidden]) { display: flex; align-items: center; }
+  header { justify-content: space-between; min-height: 41px; }
+  button {
+    color: var(--red);
+    font: inherit;
+    font-size: 15px;
+    gap: 6px;
+    padding: 8px 0;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    path { transition: transform 160ms ease-out; }
+    button:is(:hover, :focus-visible) path:first-child { transform: translateX(-2px); }
+    button:is(:hover, :focus-visible) path:last-child { transform: translateX(2px); }
+  }
+</style>

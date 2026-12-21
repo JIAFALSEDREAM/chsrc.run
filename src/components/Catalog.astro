@@ -1,0 +1,60 @@
+---
+import catalog from '../data/catalog.json';
+const groups = Object.entries(catalog);
+const mirrors = catalog['镜像站'].length;
+const targets = groups.reduce((sum, [, list]) => sum + list.length, 0) - mirrors;
+---
+<details id="catalog">
+  <summary>查看 {targets} 组换源目标和 {mirrors} 个镜像站</summary>
+  <p>来自 chsrc v0.2.7.2。同一行的目标名可以通用，具体可用的源以本机查询为准。</p>
+  <input type="search" hidden placeholder="搜索名称或别名，如 cargo、清华" aria-label="搜索换源目标和镜像站" />
+  <div class="results" tabindex="0" role="region" aria-label="支持列表">
+    {groups.map(([title, entries]) => (
+      <section>
+        <h3>{title}</h3>
+        <ul>{entries.map(entry => <li>{entry}</li>)}</ul>
+      </section>
+    ))}
+    <p role="status"></p>
+  </div>
+</details>
+<script>
+  const catalog = document.querySelector<HTMLDetailsElement>('#catalog')!;
+  const search = catalog.querySelector('input')!;
+  const results = catalog.querySelector<HTMLElement>('.results')!;
+  const status = results.querySelector('p')!;
+  search.hidden = false;
+  let previousQuery = '';
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    if (query === previousQuery) return;
+    previousQuery = query;
+    let count = 0;
+    results.querySelectorAll('section').forEach(group => {
+      const matchGroup = group.querySelector('h3')!.textContent!.includes(query);
+      let matches = 0;
+      group.querySelectorAll('li').forEach(item => {
+        item.hidden = !matchGroup && !item.textContent!.toLowerCase().includes(query);
+        if (!item.hidden) matches++;
+      });
+      group.hidden = matches === 0;
+      count += matches;
+    });
+    status.textContent = !query ? '' : count ? `找到 ${count} 项` : '没有匹配项，试试其他名称。';
+  }
+  search.oninput = () => {
+    filter();
+    results.scrollTop = 0;
+  };
+  window.addEventListener('pageshow', () => setTimeout(filter, 0));
+</script>
+<style>
+  details { font-size: 14px; color: var(--muted); }
+  summary { cursor: pointer; color: var(--red); padding: 10px 0 2px; width: fit-content; }
+  p { margin: 8px 0; font-size: 13px; }
+  input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 16px; }
+  .results { max-height: min(40vh, 310px); overflow: auto; margin-top: 10px; border-bottom: 1px solid var(--line); }
+  h3 { position: sticky; top: 0; background: var(--paper); margin: 0; padding: 6px 0; font-size: 15px; color: var(--ink); }
+  ul { list-style: none; margin: 0 0 12px; padding: 0; }
+  li { padding-block: 4px; overflow-wrap: anywhere; }
+</style>
