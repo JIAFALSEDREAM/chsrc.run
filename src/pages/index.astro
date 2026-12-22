@@ -47,9 +47,9 @@ const github = `https://github.com/${repo}`;
         <section class="about">
           <h2>我们的初衷</h2>
           <p>我们希望，哪里需要换源，哪里就能用上 chsrc。</p>
-          <p>为此，我们想让 chsrc 支持尽可能多的操作系统环境，包括 Linux、Windows（含 MSYS2、Cygwin）、macOS 和 BSD，也希望覆盖<span>龙芯</span>、飞腾、RISC-V 等<span>更多处理器和架构。</span></p>
-          <p>我们用 C11 编写 chsrc。一个简单的换源工具，不应该让你先装一个庞大的解释器，再下载几十甚至上百 MB 的依赖。</p>
-          <p>chsrc 是<a href="https://www.gnu.org/philosophy/free-sw.zh-cn.html">自由软件</a>，采用 <a href={github + '#readme'}><span>GPL-3.0-or-later</span> and MIT</a> <span>许可证。</span></p>
+          <p>chsrc 力求覆盖 Linux、Windows（含 MSYS2、Cygwin）、macOS、BSD 和 Android 等系统，以及<span>龙芯</span>、<span>飞腾</span>、<span>RISC-V</span> 等处理器和架构。</p>
+          <p>这也是我们选择 C11 的原因。一个简单的换源工具，不应该让你先装一个庞大的解释器，再下载几十甚至上百 MB 的依赖。</p>
+          <p>chsrc 是<a href="https://www.gnu.org/philosophy/free-sw.zh-cn.html">自由软件</a>。主程序采用 <a href={github + '#-许可证'}><span>GPL-3.0-or-later</span></a> 许可证，<code>xy.h</code> 采用 MIT 许可证。</p>
           <section class="contributors">
             <h3>共同建设 chsrc</h3>
             <div class="faces" style={`--avatars: url("${base}${image}")`}>
@@ -162,7 +162,7 @@ const github = `https://github.com/${repo}`;
   .about { padding-top: clamp(36px, 5vw, 60px); border-top: 1px solid var(--line); }
   .about p a { text-decoration: underline; text-underline-offset: 4px; }
   .about a { color: var(--red); }
-  .about p { margin-top: 16px; line-height: 1.95; text-wrap: pretty; }
+  .about p { margin-top: 16px; line-height: 1.85; text-wrap: pretty; }
   .about span { white-space: nowrap; }
   .about > p:last-of-type { font-size: 15px; text-wrap: balance; }
   .contributors { margin-top: 32px; padding-top: 26px; border-top: 1px solid var(--line); }
@@ -197,7 +197,7 @@ const github = `https://github.com/${repo}`;
       border-top: none;
     }
     .about h2 { font-size: 23px; line-height: 45px; }
-    .about p { margin-top: 24px; font-size: 17px; }
+    .about p { margin-top: 20px; font-size: 17px; }
   }
   @media (max-width: 520px) {
     .brand { padding-top: 16px; }
