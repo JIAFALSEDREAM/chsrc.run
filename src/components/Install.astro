@@ -5,8 +5,8 @@ const deb = 'chsrc_latest-1_amd64.deb';
 const apt = `curl -fLO https://gitee.com/RubyMetric/chsrc/releases/download/pre/${deb} && sudo apt install ./${deb}`;
 const platforms = [
   { name: 'Windows', methods: [
+    ['WinGet', 'winget install RubyMetric.chsrc'],
     ['Scoop', 'scoop install chsrc'],
-    ['Windows PowerShell 5.1', '"& { $(iwr -useb https://chsrc.run/windows) } -Version pre" | iex'],
   ] },
   { name: 'Linux', methods: [posix] },
   { name: 'macOS', methods: [['Homebrew', 'brew install chsrc'], posix] },
@@ -50,10 +50,17 @@ const platforms = [
         <Command {label} {command} />
       ))}
       {name !== 'Windows' && (
-        <>
-          <p>首次安装时，若系统目录不可写，请先创建 <code>~/.local/bin</code> 并将其加入 PATH。</p>
-          <details>
-            <summary>其他安装方式</summary>
+        <p>首次安装时，若系统目录不可写，请先创建 <code>~/.local/bin</code> 并将其加入 PATH。</p>
+      )}
+      <details>
+        <summary>其他安装方式</summary>
+        {name === 'Windows' ? (
+          <>
+            <Command label="Windows PowerShell 5.1" command={'"& { $(iwr -useb https://chsrc.run/windows) } -Version pre" | iex'} />
+            <p>脚本会将 chsrc.exe 保存到下载目录或当前目录。请将它移至 PATH 中的目录，或使用完整路径运行。</p>
+          </>
+        ) : (
+          <>
             <Command label="全局安装（需要管理员权限）" command="curl -fsSL https://chsrc.run/posix | sudo bash" />
             {name === 'Linux' && (
               <>
@@ -61,13 +68,15 @@ const platforms = [
                 <Command label="Arch Linux · AUR" command="yay -S chsrc-bin" />
               </>
             )}
-            <p><a href="https://github.com/RubyMetric/chsrc/releases">手动下载二进制文件 ↗</a></p>
-          </details>
-        </>
-      )}
-      {name === 'Windows' && <p>脚本会将 chsrc.exe 保存到下载目录或当前目录。请将它移至 PATH 中的目录，或使用完整路径运行。</p>}
+          </>
+        )}
+        <p><a href="https://github.com/RubyMetric/chsrc/releases">手动下载二进制文件 ↗</a></p>
+      </details>
     </section>
   ))}
+  <p class="other-platforms">
+    <a href="https://github.com/RubyMetric/chsrc#-安装">BSD、Android / Termux 和其他平台 ↗</a>
+  </p>
 </div>
 <style>
   header, .switcher:not([hidden]) { display: flex; align-items: center; }
@@ -89,8 +98,9 @@ const platforms = [
   .switcher button:hover { color: var(--red); }
   .switcher button[aria-pressed=true] { color: var(--red); border-color: currentColor; }
   p, details { font-size: 14px; }
-  summary, details a { color: var(--red); }
+  summary, details a, .other-platforms a { color: var(--red); }
   summary { width: fit-content; cursor: pointer; padding: 10px 0 2px; }
+  .other-platforms { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
   h3 { margin: 26px 0 0; font-size: 18px; }
   .installer[data-selected]:not([data-selected=""]) h3,
   [data-selected="windows"] section:not([data-platform="windows"]),
