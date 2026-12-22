@@ -6,9 +6,14 @@ const mirrors = [
   ['-', '腾讯软件源(公网)', '340.93'],
 ];
 const prompt = 'user@linux:~$';
+const command = 'chsrc s npm';
+const registryCommand = 'npm config set registry https://mirrors.cloud.tencent.com/npm/';
 ---
 
-<dialog aria-label="npm 换源演示">
+<dialog aria-label="npm 换源演示" aria-describedby="terminal-description">
+  <p id="terminal-description" hidden>
+    演示运行 <code>{command}</code>，对 npm 上游源和镜像站测速，选择最快的镜像站，随后更新 npm 的 registry 配置。
+  </p>
   <header>
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9 0h7"/></svg>
     <div class="controls">
@@ -28,9 +33,17 @@ const prompt = 'user@linux:~$';
       </button>
     </div>
   </header>
-  <span role="status"></span>
-  <div class="screen" dir="ltr">
-    <div>{prompt} <span class="command">{Array.from('chsrc s npm', c => <span>{c}</span>)}</span></div>
+  <span class="visually-hidden" role="status"></span>
+  <div class="visually-hidden">
+    <h2>演示结果</h2>
+    <ul>
+      {mirrors.map(([, name, speed]) => <li>{name}：{speed} KByte/s</li>)}
+    </ul>
+    <p>选中腾讯软件源（公网），镜像代号为 <code>tencent</code>。</p>
+    <p>成功执行 <code>{registryCommand}</code>。</p>
+  </div>
+  <div class="screen" dir="ltr" aria-hidden="true">
+    <div>{prompt} <span class="command">{Array.from(command, c => <span>{c}</span>)}</span></div>
     <div data-delay="350">[chsrc <b>测速</b>] 进行中</div>
     {mirrors.map(([mark, name, speed], index) => (
       <div class:list={['mirror', { gap: !index }]} data-delay="550">
@@ -41,7 +54,7 @@ const prompt = 'user@linux:~$';
     <div class="gap" data-delay="450">最快镜像站: <em>腾讯软件源(公网)</em></div>
     <div data-delay="210">选中镜像站: <em>Tencent Public</em> (<em>tencent</em>)</div>
     <div class="rule" data-delay="160"></div>
-    <div data-delay="280">[<span class="blue">chsrc 运行</span>] <span class="blue">npm config set registry https://mirrors.cloud.tencent.com/npm/</span></div>
+    <div data-delay="280">[<span class="blue">chsrc 运行</span>] <span class="blue">{registryCommand}</span></div>
     <div data-delay="530">[<em>chsrc 运行</em>] <em>✓ 命令执行成功</em></div>
     <div class="rule" data-delay="150"></div>
     <div data-delay="260">全自动换源完成，感谢镜像提供方: <b>腾讯软件源(公网)</b></div>
@@ -113,7 +126,14 @@ const prompt = 'user@linux:~$';
   em { color: #a4cf9e; font-style: normal; }
   .blue { color: #9ec6dd; }
   .cursor { display: inline-block; width: 2px; height: 1.15em; vertical-align: middle; background: #abc0bd; }
-  [role=status] { position: absolute; clip-path: inset(50%); }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .command .pending { visibility: hidden; }
   [data-delay].pending { display: none; }
 </style>
