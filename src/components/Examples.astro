@@ -5,7 +5,7 @@ import { commandsFor, targets } from '../data/examples';
 ---
 <header>
   <h2>简单使用</h2>
-  <button id="shuffle" type="button" hidden>
+  <button id="next-example" type="button" hidden>
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
       fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M20 9H4l3-3" />
@@ -23,12 +23,10 @@ import { commandsFor, targets } from '../data/examples';
 <script>
   import { commandsFor, targets } from '../data/examples';
 
-  const shuffle = document.querySelector<HTMLButtonElement>('#shuffle')!;
+  const nextButton = document.querySelector<HTMLButtonElement>('#next-example')!;
   const rows = document.querySelectorAll<HTMLElement>('#example .row');
   const platforms = document.querySelector<HTMLElement>('#install .switcher')!;
-  const general = targets.filter(target => !target.platform);
-  let current = general[Math.floor(Math.random() * general.length)];
-  let remaining: typeof targets = [];
+  let current = targets[0];
 
   function render() {
     commandsFor(current).forEach(({label, command}, i) => {
@@ -40,6 +38,7 @@ import { commandsFor, targets } from '../data/examples';
       button.classList.remove('feedback');
       button.querySelector('span')!.textContent = '复制';
     });
+    document.getElementById('example-status')!.textContent = `当前示例：${current.name}`;
   }
 
   function platform() {
@@ -47,26 +46,17 @@ import { commandsFor, targets } from '../data/examples';
   }
 
   function next() {
-    if (!remaining.length) {
-      remaining = targets.filter(t => t !== current && (!t.platform || t.platform === platform()));
-    }
-    const index = Math.floor(Math.random() * remaining.length);
-    current = remaining.splice(index, 1)[0];
+    const selected = platform();
+    const available = targets.filter(target => !target.platform || target.platform === selected);
+    current = available[(available.indexOf(current) + 1) % available.length];
     render();
-    document.getElementById('example-status')!.textContent = `当前示例：${current.name}`;
   }
 
-  let selectedPlatform = platform();
   platforms.addEventListener('click', () => {
-    const selected = platform();
-    if (selected === selectedPlatform) return;
-    selectedPlatform = selected;
-    remaining = [];
-    if (current.platform && current.platform !== selected) next();
+    if (current.platform && current.platform !== platform()) next();
   });
-  render();
-  shuffle.onclick = next;
-  shuffle.hidden = false;
+  nextButton.onclick = next;
+  nextButton.hidden = false;
 </script>
 <style>
   #example-status { position: absolute; clip-path: inset(50%); }
